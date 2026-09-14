@@ -1,10 +1,10 @@
 {
   "$schema": "mo-design-tokens/1",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "status": "ratified",
-  "updated": "2026-09-11",
+  "updated": "2026-09-14",
   "owner": "Growth",
-  "note": "Generated from the MO Design System page. Never hand-edit a producer palette; read this file.",
+  "note": "Generated from the MO Design System page. Never hand-edit a producer palette; read this file. Changed in 3.1.1: display weight 900 -> 800 (ruled), font name-table defect closed and documented, canonical_tree settled, marks gap closed, eye-mark trap recorded, producer single-home rule. NO colour, canvas, motion or contrast value changed.",
   "mode": {
     "default": "light",
     "rule": "Writing renders light. A blog, article, newsletter or any card fronting written material uses the website palette, because it is the same reading surface. Everything else — podcast, YouTube, episode art, short-form, feed cards for non-writing assets — renders dark.",
@@ -89,9 +89,10 @@
   "type": {
     "display": {
       "family": "Montserrat",
-      "weight": 900,
+      "weight": 800,
       "tracking": "-1.5px to -4px",
-      "use": "asset titles, H1, slide and cover titles"
+      "use": "asset titles, H1, slide and cover titles",
+      "weight_note": "800, not 900. RULED 2026-09-14 by Al. Montserrat has no Black face in this estate and adding one means two more files normalised in two font trees, regressing on every refresh. ExtraBold reads as a display face at every size we ship (verified by render), and 800 retroactively legitimises the back catalogue, which was rendered in ExtraBold outlines throughout the mislabelled-font period. Montserrat Black gains weight largely by closing apertures, which costs legibility at thumbnail scale rather than buying it. EXCEPTION, if it is ever wanted: single words set very large, where closed counters read as deliberate mass. That is a documented exception, never a global return to 900."
     },
     "heading": {
       "family": "Montserrat",
@@ -284,7 +285,8 @@
     "business_card_bleed": [
       1074,
       720
-    ]
+    ],
+    "og_card_note": "1200x630 is correct and has always been correct. If a card rasterises at 1600x840 the defect is in the PRODUCER, not here: sharp's default density is 72 and the kit passed 96, scaling every unitless SVG dimension by 96/72. Fixed 2026-09-14. Do not 'correct' this token to match a bad render."
   },
   "lockup": {
     "rule": "Podcast lane carries METRICS & MAYHEM. Everything else carries MASTERING OBSERVABILITY.",
@@ -347,7 +349,8 @@
       "07_Website/Pages/home/mo_ring_mark.svg": "ORIGIN, now a copy. The canonical files are in marks/. Do not edit the website copy.",
       "06_Brand_Assets/marks/mo_ring_mark.svg": "The two-tone mark as first committed, no mode variant. Superseded by on_light/on_dark. Keep until every producer resolves by name.",
       "06_Brand_Assets/marks/mo_ring_mark_104.png": "Raster at 104px. Above the 40px crossover, so it is the on_dark full variant. Regenerate from the SVG once the variants land.",
-      "06_Brand_Assets/marks/mo_ring_mark_52.png": "Raster at 52px. Above the crossover. Regenerate from the SVG."
+      "06_Brand_Assets/marks/mo_ring_mark_52.png": "Raster at 52px. Above the crossover. Regenerate from the SVG.",
+      "06_Brand_Assets/marks/": "Holds mo_ring_mark.svg and two rasters. NOT canonical. Empty once every producer resolves by name; regenerate the rasters from mo_ring_mark_on_dark.svg first."
     },
     "never": [
       "icons",
@@ -367,7 +370,35 @@
       "note": "Steps 1 and 2 in either order, 3 never before both. This is the sequencing Growth flagged, and the cause was a loader written against a manifest shape that had not shipped."
     },
     "canonical_dir_note": "Verified against the repo 2026-09-14: this is where the eleven variants live, and it is what the loaders resolve to (mo-tokens.js walks up from producers/, so the relative paths below are correct). 06_Brand_Assets/marks/ is the OLDER folder holding three pre-variant files and is NOT canonical. Two marks directories now exist; the legacy one should be emptied once every producer resolves by name.",
-    "metadata_rule": "A mark file is geometry only. If an SVG arrives carrying a <metadata> block — provenance manifests, editor cruft — strip it before committing. Each injected manifest is ~7.8KB against ~380 bytes of geometry, the producer base64-embeds the whole file at render time, and a re-download rewrites the manifest with fresh UUIDs so git reports every mark as modified. Strip: sed -i 's|<metadata>.*</metadata>||g' *.svg"
+    "metadata_rule": "A mark file is geometry only. If an SVG arrives carrying a <metadata> block — provenance manifests, editor cruft — strip it before committing. Each injected manifest is ~7.8KB against ~380 bytes of geometry, the producer base64-embeds the whole file at render time, and a re-download rewrites the manifest with fresh UUIDs so git reports every mark as modified. Strip: sed -i 's|<metadata>.*</metadata>||g' *.svg",
+    "committed": {
+      "verified": "2026-09-14, tree read at b81022e",
+      "ring_mark": [
+        "on_light",
+        "on_dark",
+        "small_on_light",
+        "small_on_dark",
+        "mono_black",
+        "mono_white",
+        "mono_black_small",
+        "mono_white_small"
+      ],
+      "signal_line": [
+        "on_light",
+        "on_dark"
+      ],
+      "note": "All ten present. The 2026-09-14 work order reported only a light variant existing; it had read the LEGACY 06_Brand_Assets/marks/ folder (3 files) rather than this one. mo_ring_mark_on_dark.svg already matches the spec that work order asked to be created."
+    },
+    "eye_mark_trap": {
+      "files": [
+        "06_Brand_Assets/logo-on-light.svg",
+        "06_Brand_Assets/logo-on-dark.svg"
+      ],
+      "problem": "These are the RETIRED EYE MARK and carry #0d7377 and #2dd4bf (both retired), plus #0a5c5e and #0f3d3f (never v3 tokens). Read directly 2026-09-14.",
+      "history": "templates/mo_visual_kit.js embedded one of them on EVERY OG card and never called assertRenderClean, so nothing caught it. Every card that kit produced shipped four non-v3 hexes.",
+      "rule": "No producer resolves a logo by filename. The identifier is the ring mark, resolved by name from this manifest. Archive these two files rather than delete — that is a Design decision, not cleanup."
+    },
+    "min_size_owed": "The kit draws the ring mark at 44px on a 1200-wide og_card. LinkedIn renders an OG at roughly 552px, putting the mark near 20px on screen — below the 24px floor in Logo_and_Marks_Standard.md §1. A number needs choosing; this is a Design call and is NOT yet fixed."
   },
   "contrast": {
     "standard": "WCAG 2.1 AA",
@@ -381,31 +412,30 @@
   "consumers": {
     "rule": "A producer that defines a hex is a defect. Read this file through mo-tokens.js or mo_tokens.py.",
     "loaders": [
-      "mo-tokens.js",
-      "mo_tokens.py"
+      "producers/mo-tokens.js",
+      "producers/mo_tokens.py"
     ],
     "build_check": "Call assertNoRetired / assert_no_retired on your own source in the build. It fails on any retired hex.",
     "status": {
       "templates/mo_diagram.js": "not yet consuming",
       "Slide_System/mo_slide_template.js": "not yet consuming",
       "templates/long_form_pdf/reference_strategy_template.html": "not yet consuming",
-      "templates/mo_visual_kit.js": "repointed file ready at producers/mo_visual_kit.v3.js — awaiting commit to repo",
       "tools/thumbnail_builder.py": "not yet consuming",
       "templates/mo_quote_card.js": "not yet consuming",
-      "templates/render_arch_kit.py": "not yet consuming"
-    }
+      "templates/render_arch_kit.py": "not yet consuming",
+      "producers/mo_visual_kit.js": "CONSUMING — merged, single home, ring mark by name, all three gates, density 72."
+    },
+    "single_home": "The kit lives at Design_Standards/producers/mo_visual_kit.js and nowhere else. Two copies of a producer is the same defect class as two canonical trees. The two that existed had DIVERGED, not aged: templates/ had a font-file check but embedded the eye mark and never called assertRenderClean; producers/ resolved the ring mark and ran all three gates but lacked the font check. The surviving file is the merge of both.",
+    "token_resolution": "mo-tokens.js walks UP from its own directory to find this file (5 levels, MO_TOKENS still wins when set). The earlier version looked only beside itself, so every producer run needed MO_TOKENS set by hand."
   },
   "canonical_tree": {
-    "decision": "OPEN — Al to rule",
-    "measured": "2026-09-14, by reading MrObserv/mo-social-assets@main directly.",
-    "correction": "The earlier note in this file said mo-social-assets \"carries none of v3\". That is now FALSE and was itself an instance of F7 — asserting the state of a tree without measuring it. The repo carries Brand_Design_System_v3.md, design-tokens.json 3.1.0, MIGRATION_v3.1.0.md, the contrast audit, Long_Form_PDF_Standard_v2.md, Logo_and_Marks_Standard.md, 00_Design_Standards_Index_v2.md and all three producers.",
-    "actual_gap": [
-      "marks/ holds 3 files (mo_ring_mark.svg + two rasters). The eight mode and mono variants are absent, so YouTube stays on the retired mark.",
-      "The committed design-tokens.json predates the marks manifest, the fonts block and the gates block.",
-      "templates/mo_visual_kit.js is still the old hardcoded-palette version; producers/mo_visual_kit.v3.js sits beside it uncommitted.",
-      "The old 00_Design_Standards_Index.md and Brand_Design_System_v2.md are both still present alongside their v3 replacements, unstamped."
-    ],
-    "note": "One tree must be canonical and the other a build output. Recommendation unchanged: 06_Brand_Assets canonical, mo-social-assets a publish target written by a sync step, never hand-edited. The drift is smaller than stated but the structural risk is identical — two hand-maintained copies."
+    "decision": "SETTLED — mo-social-assets is canonical (Al, 2026-09-14).",
+    "canonical": "MrObserv/mo-social-assets@main, path 06_Brand_Assets",
+    "working_copy": "C:\\Users\\alman\\OneDrive\\Documents\\GitHub\\mo-social-assets — where edits are made and fonts are installed. NOT authoritative.",
+    "sync": "Manual, by deliberate choice. No script, no read-only marker. See SYNC.md.",
+    "known_risk": "A manual working copy drifts through ordinary work, not carelessness. The repo wins every disagreement; unpushed work does not exist.",
+    "onedrive_note": "The clone sits inside OneDrive, which syncs .git/ file by file and can capture a half-written index. Moving it outside OneDrive removes the risk.",
+    "measured": "2026-09-14 at HEAD b81022e, by reading the repo tree directly."
   },
   "accent_hierarchy": {
     "note": "Dark surfaces carry a two-step accent. Primary teal-bright #74DDCD, secondary teal #2F9E8D, 2.03x apart. Replaces the old bright/mint pair at 1.49x.",
@@ -515,12 +545,10 @@
   "fonts": {
     "required": {
       "Montserrat": [
-        "ExtraBold",
-        "Black"
+        "ExtraBold"
       ],
       "DM Sans": [
         "Regular",
-        "Medium",
         "Bold"
       ],
       "Space Mono": [
@@ -529,9 +557,19 @@
       ]
     },
     "rule": "librsvg ignores @font-face entirely. SVG text renders through fontconfig, so the STATIC TTFs must be installed system-wide. Embedding a font in the SVG does nothing.",
-    "acceptance": "fc-list | grep -i montserrat must print Montserrat:style=ExtraBold",
+    "acceptance": "fc-list | grep -i montserrat prints Montserrat:style=ExtraBold. On Windows there is no fc-list, so the acceptance test is a rendered card with words on it in the right faces.",
     "trap": "Variable-font and per-optical-size downloads declare the wrong family name — \"Montserrat Thin\", \"DM Sans 9pt\" — so fontconfig never matches the family the producer asks for. Download the static TTFs.",
-    "silent_failure": "A font-family fallback stack means a missing face renders in Liberation Sans instead of failing. Every producer must call assertFonts() before its first render."
+    "silent_failure": "A font-family fallback stack means a missing face renders in Liberation Sans instead of failing. Every producer must call assertFonts() before its first render.",
+    "name_table_defect": {
+      "status": "CLOSED 2026-09-14, verified by render.",
+      "cause": "UPSTREAM Google Fonts defect in the statics generated from the variable fonts. Verified against the binaries published as @fontsource/montserrat@5 and @fontsource/dm-sans@5: Montserrat-ExtraBold.ttf arrives declaring family \"Montserrat Thin ExtraBold\", Montserrat-Bold.ttf \"Montserrat Thin\", DMSans-*.ttf \"DM Sans 9pt\". RE-DOWNLOADING IS NOT A FIX — there is no clean upstream copy.",
+      "effect": "font-family:'Montserrat' matches nothing. Linux substitutes a fallback; Windows has nothing to substitute and DROPS the text, producing a flawless wordless card at exit code 0.",
+      "fix": "producers/normalise_font_names.py rewrites name IDs 1, 2, 4, 6, 16, 17 only. IDs 16/17 are the point: 1/2 can only express the four RIBBI styles, so a weight like ExtraBold has no legal home there. Setting 16=Montserrat / 17=ExtraBold is what makes a bare family request resolve. Of 19 tables in Montserrat-ExtraBold.ttf only name and head differ after a run; glyf, loca, hmtx, cmap and OS/2 are byte-identical.",
+      "two_font_trees": "Fonts exist byte-identical at 06_Brand_Assets/fonts/ and the repo root fonts/. Normalise BOTH or the stale copy drifts back.",
+      "windows_install": "NORMALISING THE REPO FILES IS NOT SUFFICIENT. The renderer reads the WINDOWS FONT STORE, not the repo folder. Installed copies cannot be overwritten — the font cache holds them open — and rewriting the registry names while the files stay stale gives correct names pointing at wrong files, which looks fixed and is not. Install under NEW filenames (-mo.ttf) and repoint the registry, remove the old-named entries, then RESTART THE SHELL because the font cache is read at process start.",
+      "regresses": "Every time anyone refreshes the fonts, because upstream is wrong at source. Run normalise_font_names.py --check before any render sweep. This estate has no CI, so --check in the runbook is the standing gate."
+    },
+    "probe_limitation": "assertFontsProbe compares two renders, so it detects SUBSTITUTION (family absent). It does NOT detect SYNTHESIS, and it does NOT detect a mislabelled name table. A pass proves the tool ran, not that the display face is real. Render one card and look."
   },
   "gates": {
     "rule": "If a check reads something other than the artefact that ships, it is theatre. Every resolver throws rather than falling back.",
@@ -550,5 +588,6 @@
       "surface in neither lockup lane"
     ],
     "preflight": "node mo_visual_kit.js preflight — runs every gate, writes nothing."
-  }
+  },
+  "amended": "2026-09-14 by Al — display weight and record corrections only."
 }
