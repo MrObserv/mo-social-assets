@@ -1,0 +1,88 @@
+{
+  "built": "2026-10-07",
+  "builder": "1.2.0",
+  "variant": "C",
+  "ruled": false,
+  "tokens": "3.3.5",
+  "mode": "dark",
+  "ground": "#0D2127",
+  "lead": {
+    "lines": [
+      "OBSERVABILITY ADVISORY",
+      "NEWSLETTER · PODCAST"
+    ],
+    "font": "mono",
+    "size": 32,
+    "baselines": [
+      66,
+      108
+    ]
+  },
+  "second": {
+    "line": "MASTERING OBSERVABILITY",
+    "size": 20,
+    "baseline": 148
+  },
+  "column": [
+    411,
+    934
+  ],
+  "logos": {
+    "desktop": [
+      33.7,
+      99.7,
+      213.3,
+      191
+    ],
+    "medium": [
+      187.7,
+      99.8,
+      370.1,
+      191
+    ],
+    "mobileWeb": [
+      48.2,
+      99.5,
+      337.6,
+      191
+    ],
+    "app": [
+      71,
+      122,
+      308,
+      191
+    ]
+  },
+  "rings": {
+    "size": 194,
+    "cx": 1150,
+    "cy": 96
+  },
+  "ink": {
+    "lead line 1": {
+      "minX": 413,
+      "maxX": 921,
+      "minY": 43,
+      "maxY": 65,
+      "w": 509,
+      "h": 23
+    },
+    "lead line 2": {
+      "minX": 413,
+      "maxX": 873,
+      "minY": 85,
+      "maxY": 107,
+      "w": 461,
+      "h": 23
+    },
+    "second line": {
+      "minX": 412,
+      "maxX": 801,
+      "minY": 134,
+      "maxY": 147,
+      "w": 390,
+      "h": 14
+    }
+  },
+  "gates": 34
+}

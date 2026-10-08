@@ -1,19 +1,31 @@
 {
   "built": "2026-10-07",
-  "builder": "1.1.0",
+  "builder": "1.2.0",
+  "variant": "B",
+  "ruled": true,
   "tokens": "3.3.5",
-  "kicker": [
-    "OBSERVABILITY ADVISORY",
-    "NEWSLETTER · PODCAST"
-  ],
-  "wordmark": "MASTERING OBSERVABILITY",
+  "mode": "light",
+  "ground": "#EAF6F3",
+  "lead": {
+    "lines": [
+      "Observability advisory,",
+      "newsletter and podcast."
+    ],
+    "font": "display",
+    "size": 43,
+    "baselines": [
+      110,
+      159
+    ]
+  },
+  "second": {
+    "line": "MASTERING OBSERVABILITY",
+    "size": 18,
+    "baseline": 46
+  },
   "column": [
     411,
     934
-  ],
-  "visibleMedium": [
-    153.5,
-    974.5
   ],
   "logos": {
     "desktop": [
@@ -33,52 +45,44 @@
       99.5,
       337.6,
       191
-    ]
-  },
-  "sizes": {
-    "kicker": 25,
-    "wordmark": 16
-  },
-  "baselines": {
-    "kicker": [
-      69,
-      103
     ],
-    "wordmark": 140
+    "app": [
+      71,
+      122,
+      308,
+      191
+    ]
   },
   "rings": {
     "size": 194,
     "cx": 1150,
-    "cy": 96,
-    "inkFromX": 1061
+    "cy": 96
   },
   "ink": {
-    "kicker": [
-      {
-        "minX": 412,
-        "maxX": 914,
-        "minY": 51,
-        "maxY": 68,
-        "w": 503,
-        "h": 18
-      },
-      {
-        "minX": 413,
-        "maxX": 866,
-        "minY": 85,
-        "maxY": 102,
-        "w": 454,
-        "h": 18
-      }
-    ],
-    "wordmark": {
+    "lead line 1": {
+      "minX": 413,
+      "maxX": 900,
+      "minY": 76,
+      "maxY": 117,
+      "w": 488,
+      "h": 42
+    },
+    "lead line 2": {
+      "minX": 414,
+      "maxX": 931,
+      "minY": 127,
+      "maxY": 166,
+      "w": 518,
+      "h": 40
+    },
+    "second line": {
       "minX": 412,
-      "maxX": 722,
-      "minY": 129,
-      "maxY": 139,
-      "w": 311,
-      "h": 11
+      "maxX": 761,
+      "minY": 33,
+      "maxY": 45,
+      "w": 350,
+      "h": 13
     }
   },
-  "gates": 32
+  "gates": 34
 }
