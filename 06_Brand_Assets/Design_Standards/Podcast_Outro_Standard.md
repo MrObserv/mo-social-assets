@@ -1,5 +1,7 @@
 # Podcast Outro Standard (long-form 16:9 end-card)
 
+**Status: SUPERSEDED 2026-12-03 by `MM_Outro_Standard.md` (Al approved, Design).** Kept for the record; do not build new outros from it.
+
 **Status:** PROPOSED by Growth 2026-06-25, pending Control registration in `00_Design_Standards_Index.md` + System Changelog. Fills the gap: the `Shortform_Bookend_Standard.md` covers 9:16 intro/outro only; this is the **long-form (16:9)** animated outro for YouTube/Spotify video. Same v2.0 family as `Podcast_Intro_Standard.md`.
 
 **Concept:** the bookend of the intro. The intro's waveform collapses INTO the title; the outro's waveform plays out and **settles to a flat line** ("the signal goes quiet"), which rises to become the end-card divider. Then the CTA stack builds and **holds as a YouTube end-card**.
