@@ -1,6 +1,6 @@
 # Metrics & Mayhem YouTube Outro Standard (long-form 16:9 end card)
 
-**Status: v1.0 APPROVED by Al 2026-12-03 (Design, Will). Pending Control registration in `00_Design_Standards_Index.md` and the System Changelog.** Supersedes `Podcast_Outro_Standard.md` (June 2026 waveform outro) for every long-form episode from Emma Lewis (6 Dec 2026). Rendered files live on G: (the repo ignores .mp4): `03_Podcast/Brand_Video_Drafts/MM_Outro_v1/`.
+**Status: v1.0 APPROVED by Al 2026-12-03 (Design, Will). Pending Control registration in `00_Design_Standards_Index.md` and the System Changelog.** Supersedes `Podcast_Outro_Standard.md` (June 2026 waveform outro) for every long-form episode from the season opener (6 Dec 2026). Rendered files live on G: (the repo ignores .mp4): `03_Podcast/Brand_Video_Drafts/MM_Outro_v1/`.
 
 **What it is:** a 20-second animated end card for every long-form YouTube episode: Signal Drop (solo and two-person) and Tech Tuesday. It animates for about 5.5 s, then holds still so YouTube's end-screen elements sit on it for the last 20 s.
 

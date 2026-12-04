@@ -64,7 +64,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
-BUILDER_VERSION = "1.7.0"
+BUILDER_VERSION = "1.8.0"
 
 # GAZE / EXPRESSION CAPTURE IS A HUMAN PROCESS HABIT, NOT CODE (ID-2026-07-03-03,
 # codex 24.15): capture a look-left / look-right gaze-still and a calm-direct
@@ -352,6 +352,39 @@ CONFIG = {
         # QA size, so the two never touch even at list-scan scale (the numeral
         # collision that shipped on 2-digit episodes like Ep 22 "SIX-WEEK").
         "numeral_title_clearance": 120,
+    },
+    "two_up": {                     # 1280x720 guest-episode YouTube thumbnail (v1.8.0)
+        # Two-Up Standard (Al, 3 Dec 2026). THE BENCHMARK is the approved season-opener
+        # card (on G: in 03_Podcast/Thumbnail_System/YT_Two_Up_Benchmark_2026-12-03/).
+        # Every number below is MEASURED off that card, so the builder reproduces it:
+        # given the benchmark's own portraits it matches the approved layout, and any
+        # other pair of portraits is normalised to the same head height and centres.
+        "w": 1280, "h": 720,
+        "panel": {"x0": 335, "x1": 940, "y0": 109, "y1": 652},
+        "brand_line": "MASTERING OBSERVABILITY",   # Al, 3 Dec: above the show line
+        "brand_baseline": 44, "brand_size": 17, "brand_tracking": 4,
+        "show_line": "METRICS & MAYHEM PODCAST",
+        "show_baseline": 84, "show_size": 26, "show_tracking": 3,
+        "centre_x": 638,
+        "title": {"col_w": 500, "start_size": 150, "min_size": 60, "step": 2,
+                  "cap": 0.72, "gap": 0.30,      # of size: cap height, line gap
+                  "top": 175, "bottom": 555,     # the title stack centres in this band
+                  "bar_pad_x": 20, "bar_pad_y": 14},
+        "guest": {"size": 36, "below_gap": 26, "prefix": "with "},
+        "portrait": {
+            # measured off the benchmark: cut-out height and head centre per side
+            "host_h": 676, "host_head_x": 210.8,
+            "guest_h": 665, "guest_head_x": 1067.0,
+            "bottom_bleed": 0,        # cut-outs sit on the bottom edge
+            "feather": 90,            # px alpha ramp, ONLY on an edge that is a straight
+                                      # crop (e.g. a split recording frame) or that lands
+                                      # inside the canvas; natural silhouettes stay crisp
+            "straight_run": 0.25,     # share of rows solid at an edge = a straight crop
+            "alpha_floor": 48,        # matting noise below this alpha is dropped
+            "contrast": 1.0, "brightness": 1.0,     # benchmark portraits are pre-graded
+            "rembg_model": "isnet-general-use",     # only if a portrait has no alpha
+            "max_title_overlap": 0.004,             # share of a title line's box a face may cover
+        },
     },
     "bookend": {                    # vertical clip bookends, 1080x1920 (section 19.7)
         "w": 1080, "h": 1920,
@@ -1337,6 +1370,168 @@ def qa_sheet(yt, og, art, out_path):
 
 
 # ---------------------------------------------------------------------
+# Two-up guest thumbnail (v1.8.0)
+# ---------------------------------------------------------------------
+def _two_up_portrait(path, height):
+    """Load a portrait, cut it out if it has no alpha, grade it black and white and
+    scale it to the benchmark height. Faces are never retouched or mirrored."""
+    cfg = CONFIG["two_up"]["portrait"]
+    im = Image.open(path)
+    has_alpha = im.mode in ("RGBA", "LA") and im.getchannel("A").getextrema()[0] < 255
+    if not has_alpha:
+        try:
+            from rembg import new_session, remove
+        except ImportError:
+            sys.exit("FATAL: --two-up needs cut-out portraits (PNG with transparency) "
+                     "or `pip install rembg` so the builder can cut them out: %s" % path)
+        im = remove(im.convert("RGB"), session=new_session(cfg["rembg_model"]))
+    im = im.convert("RGBA")
+    a = im.getchannel("A").point(lambda v: 0 if v < cfg["alpha_floor"] else v)
+    im.putalpha(a)
+    im = im.crop(a.getbbox())
+    s = height / im.height
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    rgb = im.convert("L").convert("RGB")
+    rgb = ImageEnhance.Brightness(ImageEnhance.Contrast(rgb).enhance(cfg["contrast"])).enhance(cfg["brightness"])
+    out = rgb.convert("RGBA")
+    out.putalpha(im.getchannel("A"))
+    return out
+
+
+def _feather_edges(p, x0, canvas_w):
+    """Soften an edge only if it is a straight crop or lands inside the canvas."""
+    cfg = CONFIG["two_up"]["portrait"]
+    A = np.array(p.getchannel("A"), dtype=float)
+    x = np.arange(p.width, dtype=float)
+    ramp = np.ones(p.width)
+    left_straight = (A[:, 0] > 128).mean() > cfg["straight_run"]
+    right_straight = (A[:, -1] > 128).mean() > cfg["straight_run"]
+    tol = 3                                   # px: an edge within this of the frame edge bleeds off
+    left_inside, right_inside = x0 > tol, x0 + p.width < canvas_w - tol
+    # an edge is softened only when it is a straight crop AND it shows on the canvas;
+    # natural silhouettes stay crisp, and an edge that bleeds off the frame is never touched
+    if left_straight and left_inside:
+        ramp *= np.clip(x / cfg["feather"], 0, 1)
+    if right_straight and right_inside:
+        ramp *= np.clip((p.width - 1 - x) / cfg["feather"], 0, 1)
+    p.putalpha(Image.fromarray((A * ramp[None, :]).astype(np.uint8), "L"))
+    return p
+
+
+def _two_up_title(title):
+    """'OWN THE/[INCIDENT]/ROOM' -> [(text, highlighted)]. Exactly one [word]."""
+    lines = [l.strip() for l in title.split("/") if l.strip()]
+    marks = sum(1 for l in lines if "[" in l)
+    if marks != 1:
+        sys.exit("FATAL: --two-up title needs exactly ONE [highlighted] line, got %d: %r" % (marks, title))
+    return [(re.sub(r"[\[\]]", "", l).upper(), "[" in l) for l in lines]
+
+
+def _head_centre_x(p):
+    """Centre of the head: the alpha centroid of the top 30 per cent of the cut-out."""
+    A = np.array(p.getchannel("A"), dtype=float)[: max(1, int(p.height * 0.30))]
+    cols = A.sum(axis=0)
+    return float((cols * np.arange(p.width)).sum() / max(cols.sum(), 1))
+
+
+def _tracked_baseline(draw, cx, baseline, text, fnt, fill, tracking):
+    """Letterspaced text centred on cx, sitting on a baseline (as the benchmark)."""
+    widths = [draw.textlength(ch, font=fnt) for ch in text]
+    total = sum(widths) + tracking * len(text)      # canvas letterSpacing trails every glyph
+    x = cx - total / 2
+    for ch, w in zip(text, widths):
+        draw.text((x, baseline), ch, font=fnt, fill=fill, anchor="ls")
+        x += w + tracking
+
+
+def compose_two_up(args):
+    c = CONFIG["two_up"]
+    W, H = c["w"], c["h"]
+    d = T.dark
+    im = Image.new("RGB", (W, H), T.rgb(d["dark-ground"]))
+    draw = ImageDraw.Draw(im)
+    P = c["panel"]
+    draw.rectangle([P["x0"], P["y0"], P["x1"], P["y1"]], fill=T.rgb(d["dark-panel"]))
+    cx = c["centre_x"]
+    t, g, pc = c["title"], c["guest"], c["portrait"]
+
+    # 1. lay the type out first, so the face gate tests the real text boxes
+    lines = _two_up_title(args.title)
+    size = t["start_size"]
+    while size > t["min_size"]:
+        f = font("title", size)
+        if all(draw.textlength(s, font=f) <= t["col_w"] - (2 * t["bar_pad_x"] if hi else 0) for s, hi in lines):
+            break
+        size -= t["step"]
+    f, fg = font("title", size), font("subtitle", g["size"])
+    cap, gap = size * t["cap"], size * t["gap"]
+    total = len(lines) * cap + (len(lines) - 1) * gap
+    y = t["top"] + (t["bottom"] - t["top"] - total) / 2
+    items, boxes = [], []
+    for s, hi in lines:
+        y += cap                                    # baseline
+        w = draw.textlength(s, font=f)
+        px, py = (t["bar_pad_x"], t["bar_pad_y"]) if hi else (0, 0)
+        boxes.append((cx - w / 2 - px, y - cap - py, cx + w / 2 + px, y + py))
+        items.append((s, hi, y))
+        y += gap
+    guest_line = (g["prefix"] + args.guest_name) if args.guest_name else None
+    gy = y + g["below_gap"]
+    if guest_line:
+        gw = draw.textlength(guest_line, font=fg)
+        boxes.append((cx - gw / 2, gy - g["size"] * 0.75, cx + gw / 2, gy + g["size"] * 0.25))
+
+    # 2. portraits at the benchmark's head height and centres
+    placed = []
+    for path, h, hx_, zoom in ((args.headshot, pc["host_h"], pc["host_head_x"], args.host_zoom),
+                               (args.guest_headshot, pc["guest_h"], pc["guest_head_x"], args.guest_zoom)):
+        p = _two_up_portrait(path, h * zoom)
+        x0 = round(hx_ - _head_centre_x(p))
+        y0 = H - p.height + pc["bottom_bleed"]
+        p = _feather_edges(p, x0, W)
+        im.paste(p, (x0, y0), p)
+        placed.append((p, x0, y0))
+    draw = ImageDraw.Draw(im)
+
+    # 3. gate: no face or shoulder under the type
+    cover = np.zeros((H, W), dtype=float)
+    for p, x0, y0 in placed:
+        A = np.array(p.getchannel("A"), dtype=float) / 255
+        xs, ys, xe, ye = max(0, x0), max(0, y0), min(W, x0 + p.width), min(H, y0 + p.height)
+        cover[ys:ye, xs:xe] = np.maximum(cover[ys:ye, xs:xe], A[ys - y0:ye - y0, xs - x0:xe - x0])
+    for bx0, by0, bx1, by1 in boxes:
+        share = cover[int(by0):int(by1), int(bx0):int(bx1)].mean()
+        if share > pc["max_title_overlap"]:
+            sys.exit("FATAL: a portrait covers %.1f%% of a title line's box (limit %.1f%%); "
+                     "lower --host-zoom / --guest-zoom" % (share * 100, pc["max_title_overlap"] * 100))
+
+    # 4. type, on the benchmark's baselines
+    _tracked_baseline(draw, cx, c["brand_baseline"], c["brand_line"],
+                      font("mono_light", c["brand_size"]), T.rgb(d["teal-bright"]), c["brand_tracking"])
+    _tracked_baseline(draw, cx, c["show_baseline"], c["show_line"],
+                      font("mono_light", c["show_size"]), T.rgb(d["on-dark-soft"]), c["show_tracking"])
+    for (s, hi, yb), box in zip(items, boxes):
+        if hi:
+            draw.rectangle(box, fill=T.rgb(d["semantic-high"]))
+        draw.text((cx, yb), s, font=f, fill=T.rgb(d["dark-ground"]) if hi else hx("ink"), anchor="ms")
+    if guest_line:
+        draw.text((cx, gy), guest_line, font=fg, fill=T.rgb(d["on-dark-body"]), anchor="ms")
+    return im
+
+
+def two_up_qa(card, out_path):
+    """Full size plus the 160x90 one-second test (codex 19.6 eyeball gate)."""
+    pad = 16
+    small = card.resize((160, 90), Image.LANCZOS)
+    half = card.resize((640, 360), Image.LANCZOS)
+    sheet = Image.new("RGB", (640 + 160 + pad * 3, 360 + pad * 2), hx("navy_0"))
+    sheet.paste(half, (pad, pad))
+    sheet.paste(small, (640 + pad * 2, pad))
+    sheet.save(out_path, "PNG")
+    return out_path
+
+
+# ---------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------
 def parse_crop(s):
@@ -1387,6 +1582,14 @@ def main():
                          "needs --title (lead headline), --episode (issue number, continuing counter), --date")
     ap.add_argument("--date", default=None,
                     help='display date for the Signal card, e.g. "21 Aug 2026"')
+    ap.add_argument("--two-up", dest="two_up", action="store_true",
+                    help="emit only the 1280x720 two-up guest thumbnail (Two-Up Standard, v1.8.0): "
+                         "--headshot is the host, --guest-headshot the guest; title like "
+                         "'OWN THE/[INCIDENT]/ROOM' with exactly one [highlight]")
+    ap.add_argument("--guest-headshot", default=None, help="two-up: guest portrait")
+    ap.add_argument("--guest-name", default=None, help='two-up: shown as "with <name>"')
+    ap.add_argument("--host-zoom", type=float, default=1.0, help="two-up: host portrait scale")
+    ap.add_argument("--guest-zoom", type=float, default=1.0, help="two-up: guest portrait scale")
     args = ap.parse_args()
 
     if args.badge_style is None:
@@ -1401,6 +1604,29 @@ def main():
     # documentation either.
     with open(os.path.abspath(__file__), "r", encoding="utf-8") as _self:
         T.assert_no_retired(_self.read(), "thumbnail_builder.py")
+
+    if getattr(args, "two_up", False):
+        for need in ("headshot", "guest_headshot"):
+            v = getattr(args, need)
+            if not v or not os.path.isfile(v):
+                sys.exit("FATAL: --two-up needs --%s (file not found: %r)" % (need.replace("_", "-"), v))
+        os.makedirs(args.outdir, exist_ok=True)
+        dest = args.outdir if args.ship else os.path.join(args.outdir, "_staging")
+        os.makedirs(dest, exist_ok=True)
+        if args.slug is None:
+            base = os.path.basename(os.path.normpath(args.outdir))
+            args.slug = re.sub(r"^(?:\d+|[Ss]\d+[Ee]\d+)_", "", base).lower()
+        card = compose_two_up(args)
+        card_path = os.path.join(dest, "thumbnail_youtube_%s.png" % args.slug)
+        qa_path = os.path.join(dest, "thumbnail_youtube_%s_qa.png" % args.slug)
+        s = save_png(card, card_path)
+        two_up_qa(card, qa_path)
+        print("thumbnail_builder v%s (config %s)" % (BUILDER_VERSION, config_hash()))
+        print("  two-up: %s (%.0fKB)" % (card_path, s / 1024))
+        print("  qa:     %s" % qa_path)
+        print("  Eyeball the QA sheet (codex 19.6), then re-run with --ship."
+              if not args.ship else "  SHIPPED to %s; eyeball before upload." % args.outdir)
+        return
 
     if getattr(args, "signal_only", False):
         if not args.title or not args.date:
@@ -1488,6 +1714,14 @@ def main():
 
 if __name__ == "__main__":
     main()
+# v1.8.0 (2026-12-03, Design): --two-up, the guest-episode YouTube thumbnail
+#   (Two-Up Standard; Al's benchmark is the season-opener card). Host and guest
+#   portraits in black and white, cut out with rembg when they carry no alpha,
+#   over a centred dark-panel block; MASTERING OBSERVABILITY and METRICS &
+#   MAYHEM PODCAST above it; a Montserrat stack with one semantic-high bar; the
+#   guest line under it. Gates: exactly one highlighted line, and no face in
+#   the title column. Pure addition: no other composer reads CONFIG["two_up"],
+#   so their PIXELS are unchanged (config_hash, a provenance value, moves).
 # v1.2.0: vertical clip bookends (intro + outro) per Codex 19.7, replacing the
 # retired Node kit. One builder, one config block, no drift.
 # v1.3.0 (2026-07-06, ID-2026-07-03-03): fix the two real episode-art / thumbnail

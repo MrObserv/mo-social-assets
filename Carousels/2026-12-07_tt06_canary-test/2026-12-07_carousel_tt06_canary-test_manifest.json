@@ -1,0 +1,130 @@
+{
+  "producer": "mo_carousel.js 1.1.1",
+  "kit": "mo_social.js 1.1.0",
+  "tokens": "3.6.0",
+  "slug": "2026-12-07_carousel_tt06_canary-test",
+  "slides": 6,
+  "size": [
+    1080,
+    1350
+  ],
+  "variants": {
+    "linkedin": {
+      "slides": [
+        {
+          "n": 1,
+          "file": "2026-12-07_carousel_tt06_canary-test_1_cover_1080x1350.png",
+          "alt": "Cover: Prove your telemetry redaction worked. The canary test, in four steps. Tech Tuesday, OpenTelemetry Collector.",
+          "check": {
+            "strings": 8,
+            "min_contrast": 6.26
+          }
+        },
+        {
+          "n": 2,
+          "file": "2026-12-07_carousel_tt06_canary-test_2_step-one_1080x1350.png",
+          "alt": "01, step one. Mint fake values that look real. A made-up email, a test-shaped card number, a token with a prefix you will recognise. Invented data only, never a copy of anything real.",
+          "check": {
+            "strings": 10,
+            "min_contrast": 5.32
+          }
+        },
+        {
+          "n": 3,
+          "file": "2026-12-07_carousel_tt06_canary-test_3_step-two_1080x1350.png",
+          "alt": "02, step two. Send them down every path. Traces, metrics and logs, and the odd ones too: the batch job, the legacy service, the file the agent tails.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 5.32
+          }
+        },
+        {
+          "n": 4,
+          "file": "2026-12-07_carousel_tt06_canary-test_4_step-three_1080x1350.png",
+          "alt": "03, step three. Hunt for them where data rests. Query every destination. A canary that arrives is a gap with a known cause. None arriving is specific evidence you can date.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 4.96
+          }
+        },
+        {
+          "n": 5,
+          "file": "2026-12-07_carousel_tt06_canary-test_5_step-four_1080x1350.png",
+          "alt": "04, step four. Run it on every config change. Wire it into CI and onto a schedule in production, so an upgrade that changes behaviour fails a test first.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 4.88
+          }
+        },
+        {
+          "n": 6,
+          "file": "2026-12-07_carousel_tt06_canary-test_6_cta-linkedin_1080x1350.png",
+          "alt": "Tech tuesday · tue 15 dec. What your collector actually sees. The full walkthrough, free. Get it by email. Link in comments.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 5.32
+          }
+        }
+      ],
+      "pdf": "2026-12-07_carousel_tt06_canary-test_linkedin_1080x1350.pdf"
+    },
+    "instagram": {
+      "slides": [
+        {
+          "n": 1,
+          "file": "2026-12-07_carousel_tt06_canary-test_1_cover_1080x1350.png",
+          "alt": "Cover: Prove your telemetry redaction worked. The canary test, in four steps. Tech Tuesday, OpenTelemetry Collector.",
+          "check": {
+            "strings": 8,
+            "min_contrast": 6.26
+          }
+        },
+        {
+          "n": 2,
+          "file": "2026-12-07_carousel_tt06_canary-test_2_step-one_1080x1350.png",
+          "alt": "01, step one. Mint fake values that look real. A made-up email, a test-shaped card number, a token with a prefix you will recognise. Invented data only, never a copy of anything real.",
+          "check": {
+            "strings": 10,
+            "min_contrast": 5.32
+          }
+        },
+        {
+          "n": 3,
+          "file": "2026-12-07_carousel_tt06_canary-test_3_step-two_1080x1350.png",
+          "alt": "02, step two. Send them down every path. Traces, metrics and logs, and the odd ones too: the batch job, the legacy service, the file the agent tails.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 5.32
+          }
+        },
+        {
+          "n": 4,
+          "file": "2026-12-07_carousel_tt06_canary-test_4_step-three_1080x1350.png",
+          "alt": "03, step three. Hunt for them where data rests. Query every destination. A canary that arrives is a gap with a known cause. None arriving is specific evidence you can date.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 4.96
+          }
+        },
+        {
+          "n": 5,
+          "file": "2026-12-07_carousel_tt06_canary-test_5_step-four_1080x1350.png",
+          "alt": "04, step four. Run it on every config change. Wire it into CI and onto a schedule in production, so an upgrade that changes behaviour fails a test first.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 4.88
+          }
+        },
+        {
+          "n": 6,
+          "file": "2026-12-07_carousel_tt06_canary-test_6_cta-instagram_1080x1350.png",
+          "alt": "Tech tuesday · tue 15 dec. What your collector actually sees. The full walkthrough, free. Get it by email. Link in bio.",
+          "check": {
+            "strings": 9,
+            "min_contrast": 5.32
+          }
+        }
+      ]
+    }
+  }
+}
