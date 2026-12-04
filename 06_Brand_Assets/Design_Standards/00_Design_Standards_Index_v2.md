@@ -2,7 +2,7 @@
 
 **One line per standard. History lives in the changelog, not here.**
 
-Updated 2026-09-11. Owner: Growth. Canonical tokens: `design-tokens.json`. Canonical system: `Brand_Design_System_v3.md`.
+Updated 2026-12-04 (podcast and video rows, by Control on Design's DS-2026-12-03-03 and DS-2026-12-04-01; the rest as at 2026-09-11). Owner: Growth. Canonical tokens: `design-tokens.json`. Canonical system: `Brand_Design_System_v3.md`.
 
 ## Foundations
 
@@ -48,12 +48,15 @@ Updated 2026-09-11. Owner: Growth. Canonical tokens: `design-tokens.json`. Canon
 |---|---|
 | `Episode_Launch_Pack_Standard.md` | What ships with an episode. |
 | `Tech_Tuesday_Standard.md` | Series identity, terminal motif, TUE chip. |
-| Square episode art | 3000x3000 both series. Waveform = Signal Drop, terminal = Tech Tuesday. |
-| `YouTube_Thumbnail_Standard.md` | 1280x720, three approved variants. |
+| Square episode art | 3000x3000 both series. Waveform = Signal Drop, terminal = Tech Tuesday. **Guest episodes (Al, 2026-12-04): series `guest_spot`**, the waveform square with a SUN chip, label GUEST SPOT, no episode number, foot WITH <GUEST>. Producer `producers/mo_episode_square.js` 1.1.0. |
+| `YouTube_Thumbnail_Standard.md` | 1280x720, three approved variants. Solo episodes; two-person guest episodes use the Two-Up standard below. |
+| `YouTube_Thumbnail_TwoUp_Standard.md` | **v1.1 draft, 2026-12-03 (Design).** Two-person guest episodes, 1280x720. Benchmark: the season-opener card (on G:), approved by Al on 3 Dec as reported by Design. Producer `tools/thumbnail_builder.py` 1.8.0, `--two-up`. Open: Codex §19.6 wording still says no cut-out, and that change is the Voice Codex lane's. |
 | `Shortform_Bookend_Standard.md` | Generic 9:16 intro and outro. |
 | `Video_Card_System_Standard.md` | Four burned card types, SRT timing. |
 | `Podcast_Intro_Standard.md` | Cold open, 7s. |
-| `Podcast_Outro_Standard.md` | End card. |
+| `MM_Guest_Bumper_Standard.md` | **v2.0, Al approved 2026-12-03.** Guest-episode bumper, about 11s, 16:9 and 9:16, the house signal line animated. Producer `render_mm_guest_bumper.py` 2.0.0. |
+| `MM_Guest_Episode_Furniture_Standard.md` | **v1.1, Design-blessed 2026-12-04.** Guest-episode name card, quote card and chapter card. Reference frames from `render_mm_furniture_ref.py` in `samples/mm_furniture/`; the Podcast lane's producer renders the burn and must match them. |
+| `MM_Outro_Standard.md` | **v1.0, Al approved 2026-12-03.** Long-form YouTube end card, 20s, one outro for all long-form shows. Producer `render_mm_outro.py` 1.0.0. Supersedes `Podcast_Outro_Standard.md`. |
 | `Podcast_Signal_Check_Standard.md` | Q&A bumper, 2.4s. Supersedes the Q&A transition. |
 | `Hero_Thumbnail_Standard.md` | **PARKED POC.** Not production. |
 
@@ -71,7 +74,7 @@ Updated 2026-09-11. Owner: Growth. Canonical tokens: `design-tokens.json`. Canon
 
 ## Retired
 
-`Brand_Design_System_v2.md` (tokens superseded by v3) · `Long_Form_PDF_Standard.md` v1.0 (pre-v2.0 palette, retired wholesale 2026-09-11) · `Podcast_QA_Transition_Standard.md` (superseded by Signal Check) · `Canva_Brand_Kit_Setup.md` and `Canva_Library_Audit_2026-07-01.md` (Canva retired 2026-09-11; quote card and carousel move to producers) · all `*.bak` files (move to `_archive/`, versioning is the changelog's job).
+`Brand_Design_System_v2.md` (tokens superseded by v3) · `Long_Form_PDF_Standard.md` v1.0 (pre-v2.0 palette, retired wholesale 2026-09-11) · `Podcast_QA_Transition_Standard.md` (superseded by Signal Check) · `Podcast_Outro_Standard.md` (superseded by `MM_Outro_Standard.md`, 2026-12-03) · `Canva_Brand_Kit_Setup.md` and `Canva_Library_Audit_2026-07-01.md` (Canva retired 2026-09-11; quote card and carousel move to producers) · all `*.bak` files (move to `_archive/`, versioning is the changelog's job).
 
 ## QA, applies to everything
 

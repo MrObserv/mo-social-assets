@@ -1,8 +1,8 @@
 # Metrics & Mayhem Guest-Episode Bumper Standard
 
-**Status: v2.0 APPROVED by Al 2026-12-03 (Design, Will, on the Podcast lane's v1.0 first pass by John the same day). Pending Control registration in `00_Design_Standards_Index.md` and the System Changelog.** Home: this repo folder. The copy John drafted on the G: copy of `06_Brand_Assets` is superseded and is not canonical. Rendered files are on G: (the repo ignores .mp4): `03_Podcast/Episodes/Emma_Lewis_In_The_Room/mm_guest_bumper_16x9_v2.mp4` and `_9x16_v2.mp4`.
+**Status: v2.0 APPROVED by Al 2026-12-03 (Design, Will, on the Podcast lane's v1.0 first pass by John the same day). Pending Control registration in `00_Design_Standards_Index.md` and the System Changelog.** Home: this repo folder. The copy John drafted on the G: copy of `06_Brand_Assets` is superseded and is not canonical. Rendered files are on G: (the repo ignores .mp4): the season opener's folder under `03_Podcast/Episodes/`, `mm_guest_bumper_16x9_v2.mp4` and `_9x16_v2.mp4`.
 
-**What it is:** a bumper of about 11 seconds for GUEST episodes. It sits after the cold-open hook, at the first clean gap (two to four minutes in), never at 0:00. It carries the show lockup and the name line as text, with Al's recorded name line laid over it in the edit. First use: Emma Lewis, "In the Room When It Breaks", at 3:04.
+**What it is:** a bumper of about 11 seconds for GUEST episodes. It sits after the cold-open hook, at the first clean gap (two to four minutes in), never at 0:00. It carries the show lockup and the name line as text, with Al's recorded name line laid over it in the edit. First use: the season opener (Sun 6 Dec 2026), at 3:04.
 
 ## Motif: the house signal line, animated
 

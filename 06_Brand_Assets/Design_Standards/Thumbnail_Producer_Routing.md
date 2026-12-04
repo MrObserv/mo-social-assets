@@ -1,5 +1,21 @@
 # Thumbnail Producer Routing
 
+> **CURRENT ROUTING, 2026-12-04 (Design, Will). Read this box first; where the older text below disagrees, this box wins.**
+> Every producer named here lives in THIS repo. Run it from the clone, never from a copy on `G:`. The scripts in `G:\My Drive\Metrics And Mayhem\00_Command_Center\` (`sd_terminal_square.py`, `build_signal_drop_episode_art.py`, `episode_asset_watcher_v5.py`, the retired `thumbnail_builder`) are **out of date and must not be used**.
+>
+> | Episode surface | Producer (repo path) | Use |
+> |---|---|---|
+> | Square episode art, Spotify and Beehiiv (3000 and 1400) | `producers/mo_episode_square.js` **1.1.0** | Solo Signal Drop: `"series":"signal_drop"` (waveform, FRI, number). Tech Tuesday: `"tech_tuesday"` (terminal, TUE). **Guest episodes: `"series":"guest_spot"`** (waveform, SUN chip, label GUEST SPOT, **no number**, foot WITH <GUEST>; spec needs `guest` and `slug`; Al, 4 Dec). |
+> | YouTube thumbnail, solo | `tools/thumbnail_builder.py` 1.8.0 | `YouTube_Thumbnail_Standard.md` |
+> | YouTube thumbnail, guest (two people) | `tools/thumbnail_builder.py` 1.8.0 `--two-up` | `YouTube_Thumbnail_TwoUp_Standard.md` |
+> | Guest bumper, 16:9 and 9:16 | `render_mm_guest_bumper.py` 2.0.0 | `MM_Guest_Bumper_Standard.md` v2.0 |
+> | YouTube end card, all long-form | `render_mm_outro.py` 1.0.0 | `MM_Outro_Standard.md` v1.0 (supersedes `Podcast_Outro_Standard.md`) |
+> | Guest name card, quote card, chapter card | Podcast lane producer, matched to `samples/mm_furniture/` | `MM_Guest_Episode_Furniture_Standard.md` v1.1 |
+> | Lower thirds | `producers/mo_lower_third.js` | `Video_Card_System_Standard.md` |
+>
+> Guest renders (names, faces, quotes) stay in the episode folder on `G:` until the guest is announced. Never commit one here: this repo is public.
+
+
 > **Amended 2026-09-16.** Both Node producers moved from `templates/` to
 > `producers/` and both now read `design-tokens.json` through `mo-tokens.js`.
 > Neither declares a colour. The old paths are deleted, so every command in this

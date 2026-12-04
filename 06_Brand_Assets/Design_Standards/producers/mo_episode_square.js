@@ -1,4 +1,4 @@
-// mo_episode_square.js v1.0.0 (2026-10-31)
+// mo_episode_square.js v1.1.0 (2026-12-04)
 // Square episode art for both podcast series, built to the MO Design System
 // spec Al approved on 31 Oct: one layout, two motifs (Signal Drop waveform +
 // FRI, Tech Tuesday terminal + TUE), headshot-free, ghost numeral.
@@ -10,6 +10,11 @@
 //   node mo_episode_square.js check <spec.json>
 //   node mo_episode_square.js build <spec.json> --out <dir>
 // Writes <NN>_episode_art.jpg (3000) and <NN>_episode_art_beehiiv_1400x1400.jpg.
+// 1.1.0 (2026-12-04, Design, Al's ruling): series guest_spot for guest episodes. Signal Drop
+// waveform, SUN chip, label "GUEST SPOT", NO episode number and no ghost numeral, foot
+// "ALLAN MANN" / "WITH <GUEST>". Spec: {"series":"guest_spot","guest":"Name","slug":"name-or-title",
+// "title":"Line one/line two","runtime":"56 min"}. Writes <slug>_episode_art.jpg and the 1400.
+// Guest renders stay on G: until the guest is announced; never commit one to this repo.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -18,7 +23,7 @@ const Dm = require(path.join(__dirname, "mo_diagram.js"));
 const S = require(path.join(__dirname, "mo_social.js"));
 if (!Dm.METRICS || !Dm.MO_DIAGRAM_VERSION) throw new Error("mo_episode_square: needs producers/mo_diagram.js 2.0.0 or later.");
 T.assertNoRetired(fs.readFileSync(__filename, "utf8"), "mo_episode_square.js");
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 const W = 3000, PX = 190, PY = 200, INNER = W - 2 * PX;
 const C = {
@@ -32,6 +37,7 @@ const F = {
 };
 const SERIES = {
   signal_drop: { chip: "FRI", glow: [0.72, 0.16, 0.20], foot: ["ALLAN MANN", "EVERY FRIDAY"] },
+  guest_spot: { chip: "SUN", glow: [0.72, 0.16, 0.20], foot: ["ALLAN MANN", null] },
   tech_tuesday: { chip: "TUE", glow: [0.26, 0.18, 0.22], foot: ["TECH TUESDAY", "ONE THING, EXPLAINED WELL"] },
 };
 const TITLE = { max: 210, min: 150, lh: 1.03, ls: -8 };
@@ -45,9 +51,19 @@ const txt = (x, y, s, size, fill, f, ls = 0, anchor) =>
 
 function validate(spec) {
   const se = SERIES[spec && spec.series];
-  if (!se) throw new Error("mo_episode_square: series must be signal_drop or tech_tuesday");
-  const n = Number(spec.number);
-  if (!Number.isInteger(n) || n < 1 || n > 999) throw new Error("mo_episode_square: number must be a whole episode number");
+  if (!se) throw new Error("mo_episode_square: series must be signal_drop, guest_spot or tech_tuesday");
+  const guestSpot = spec.series === "guest_spot";
+  const n = guestSpot ? null : Number(spec.number);
+  if (!guestSpot && (!Number.isInteger(n) || n < 1 || n > 999)) throw new Error("mo_episode_square: number must be a whole episode number");
+  if (guestSpot && spec.number != null) throw new Error("mo_episode_square: guest_spot carries no episode number (Al, 4 Dec)");
+  let foot = se.foot, slug;
+  if (guestSpot) {
+    foot = [se.foot[0], "WITH " + S.assertCopy(spec.guest, "guest").toUpperCase()];
+    slug = String(spec.slug || "");
+    if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) throw new Error("mo_episode_square: guest_spot needs a slug (lowercase, digits, hyphens) for the file name");
+    const fw = Dm.wpx(foot[0], 62, Object.assign({ ls: 12 }, F.monoR)) + 80 + Dm.wpx(foot[1], 62, Object.assign({ ls: 12 }, F.monoR));
+    if (fw > INNER) throw new Error("mo_episode_square: the foot does not fit; the guest name is too long for one line");
+  }
   const lines = S.assertCopy(spec.title, "title").split("/").map((s) => s.trim()).filter(Boolean);
   if (lines.length !== 2) throw new Error("mo_episode_square: title needs exactly two lines split by \"/\", got " + lines.length);
   if (lines.join(" ").split(/\s+/).length > 6) throw new Error("mo_episode_square: title is over 6 words");
@@ -56,14 +72,16 @@ function validate(spec) {
   while (size > TITLE.min && wide(size) > INNER) size -= 2;
   if (wide(size) > INNER) throw new Error(`mo_episode_square: title line is ${Math.round(wide(size))}px at the ${TITLE.min}px floor, box is ${INNER}px. Shorten it.`);
   let label, term;
-  if (spec.series === "signal_drop") {
+  if (guestSpot) {
+    label = "GUEST SPOT" + (spec.runtime ? " · " + S.assertCopy(spec.runtime, "runtime").toUpperCase() : "");
+  } else if (spec.series === "signal_drop") {
     label = "SIGNAL DROP " + n + (spec.runtime ? " · " + S.assertCopy(spec.runtime, "runtime").toUpperCase() : "");
   } else {
     label = "EPISODE " + String(n).padStart(2, "0");
     term = { topic: S.assertCopy(spec.topic, "topic").toLowerCase(), runtime: spec.runtime ? S.assertCopy(spec.runtime, "runtime") : "" };
   }
   if (Dm.wpx(label, 58, Object.assign({ ls: 12 }, F.monoR)) > INNER) throw new Error("mo_episode_square: label too long");
-  return { se, n, lines, size, label, term, series: spec.series };
+  return { se, n, lines, size, label, term, series: spec.series, foot, slug };
 }
 
 function svg(v) {
@@ -74,7 +92,7 @@ function svg(v) {
     `<rect width="${W}" height="${W}" fill="${C.ground}"/><rect width="${W}" height="${W}" fill="url(#g)"/>`;
   // ghost numeral: right 150, bottom 300
   const num = v.series === "tech_tuesday" ? String(v.n).padStart(2, "0") : String(v.n);
-  m += `<g opacity="0.05">${txt(W - 150, W - 300 - 0.06 * 900, num, 900, C.accent, F.display, -40, "end")}</g>`;
+  if (v.series !== "guest_spot") m += `<g opacity="0.05">${txt(W - 150, W - 300 - 0.06 * 900, num, 900, C.accent, F.display, -40, "end")}</g>`;
   // header
   const chipW = Dm.wpx(se.chip, 62, Object.assign({ ls: 10 }, F.mono)) + 88, chipH = 126, chipX = W - PX - chipW;
   m += txt(PX, PY + 63 + 26, "METRICS & MAYHEM", 74, C.accent, F.mono, 20);
@@ -82,13 +100,13 @@ function svg(v) {
   // footer
   const ruleY = W - PY - 75 - 80;
   m += `<rect x="${PX}" y="${ruleY}" width="${INNER}" height="3" fill="${C.body}" opacity="0.2"/>`;
-  m += txt(PX, W - PY - 16, se.foot[0], 62, C.soft, F.monoR, 12) + txt(W - PX, W - PY - 16, se.foot[1], 62, C.soft, F.monoR, 12, "end");
+  m += txt(PX, W - PY - 16, v.foot[0], 62, C.soft, F.monoR, 12) + txt(W - PX, W - PY - 16, v.foot[1], 62, C.soft, F.monoR, 12, "end");
   // middle block, centred between header and rule
   const titleH = v.size * TITLE.lh * 2;
-  const motifH = v.series === "signal_drop" ? 420 : 106 + 56 * 2 + Math.round(66 * 1.7 * 3); // bar + padding + three lines
+  const motifH = v.series !== "tech_tuesday" ? 420 : 106 + 56 * 2 + Math.round(66 * 1.7 * 3); // bar + padding + three lines
   const H = motifH + 110 + 70 + 26 + titleH + (v.series === "tech_tuesday" ? 68 : 0);
   let y = PY + chipH + (ruleY - PY - chipH - H) / 2;
-  if (v.series === "signal_drop") {
+  if (v.series !== "tech_tuesday") {
     const bw = (INNER - 11 * 20) / 12;
     WAVE.forEach(([h, c], i) => { const bh = 420 * h; m += `<rect x="${PX + i * (bw + 20)}" y="${y + 420 - bh}" width="${bw}" height="${bh}" rx="8" fill="${C[c]}"/>`; });
   } else {
@@ -117,7 +135,7 @@ function svg(v) {
 async function build(spec, out) {
   const v = validate(spec), s = svg(v), sharp = require("sharp");
   fs.mkdirSync(out, { recursive: true });
-  const nn = v.series === "tech_tuesday" ? "TT" + String(v.n).padStart(2, "0") : String(v.n);
+  const nn = v.series === "guest_spot" ? v.slug : v.series === "tech_tuesday" ? "TT" + String(v.n).padStart(2, "0") : String(v.n);
   const big = path.join(out, nn + "_episode_art.jpg"), small = path.join(out, nn + "_episode_art_beehiiv_1400x1400.jpg");
   const buf = await sharp(Buffer.from(s)).flatten({ background: C.ground }).jpeg({ quality: 92, chromaSubsampling: "4:4:4" }).toBuffer();
   fs.writeFileSync(big, buf);
