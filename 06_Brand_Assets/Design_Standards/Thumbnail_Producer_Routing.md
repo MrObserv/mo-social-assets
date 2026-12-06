@@ -6,6 +6,7 @@
 > | Episode surface | Producer (repo path) | Use |
 > |---|---|---|
 > | Square episode art, Spotify and Beehiiv (3000 and 1400) | `producers/mo_episode_square.js` **1.1.0** | Solo Signal Drop: `"series":"signal_drop"` (waveform, FRI, number). Tech Tuesday: `"tech_tuesday"` (terminal, TUE). **Guest episodes: `"series":"guest_spot"`** (waveform, SUN chip, label GUEST SPOT, **no number**, foot WITH <GUEST>; spec needs `guest` and `slug`; Al, 4 Dec). |
+> | **Show cover** (the podcast's own artwork: Spotify, Apple, every RSS app; 3000 and 1400) | `producers/mo_show_cover.js` **1.1.0** (2026-12-05) | The parent of the three episode squares: same ground, glow, margins and foot; the house signal line; METRICS & MAYHEM and ALLAN MANN; no episode furniture. Spec `{"house": false}`; `true` adds the house line only once `lockup.endorsement.show_cover` is set in the tokens. Optional `host` block (1.1.0) places Al's cut-out portrait (`G:` `Thumbnail_System/Portraits/host_allan_mann_cover.png`, never in this repo): layouts `title_bottom` or `title_top`, grade `colour` or `mono`. Writes a 3000/600/160/64 QA strip. Goes live only on Al's sign-off (swapped on Beehiiv, cascades by RSS). |
 > | YouTube thumbnail, solo | `tools/thumbnail_builder.py` 1.8.0 | `YouTube_Thumbnail_Standard.md` |
 > | YouTube thumbnail, guest (two people) | `tools/thumbnail_builder.py` 1.8.0 `--two-up` | `YouTube_Thumbnail_TwoUp_Standard.md` |
 > | Guest bumper, 16:9 and 9:16 | `render_mm_guest_bumper.py` 2.0.0 | `MM_Guest_Bumper_Standard.md` v2.0 |
