@@ -64,7 +64,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
-BUILDER_VERSION = "1.8.0"
+BUILDER_VERSION = "1.9.0"
 
 # GAZE / EXPRESSION CAPTURE IS A HUMAN PROCESS HABIT, NOT CODE (ID-2026-07-03-03,
 # codex 24.15): capture a look-left / look-right gaze-still and a calm-direct
@@ -411,6 +411,69 @@ CONFIG = {
             "label_gap": 38, "label_size": 24, "label_tracking": 5,
             "line1_gap": 92, "line1_size": 42,
             "line2_gap": 142, "line2_size": 26,
+        },
+    },
+    # v1.9.0 (2026-12-09, Design): the END bookend for shorts, 9:16 and 1:1, in the
+    # Metrics & Mayhem motion family (MM_Outro_Standard.md held frame): flat
+    # dark-ground, one teal wash, the 80px teal grid at 12 per cent, left-aligned
+    # eyebrow, "More signals soon." and the signal-line divider, then the four
+    # locked section 19.7 CTA blocks. Generic and evergreen (PI-2026-07-30-03).
+    "bookend_end": {
+        # Podcast-lane lockup (design-tokens lockup.podcast_lane: bookend): the
+        # ring mark resolved by name, then the METRICS & MAYHEM wordmark. No
+        # endorsement (lockup.endorsement.bookend = null). 72px keeps the mark
+        # over the 24px floor at a ~390pt phone render (72 x 0.36 = 26).
+        "lockup": {"mark_px": 72, "gap": 30},
+        # Ghost ring mark entering from the bottom right (Al, 2026-12-09). The
+        # ring mark's own geometry (viewBox 24: rings r 10.5 and 6, centre r 2.4,
+        # stroke 1) scaled up, ONE colour per marks.ring_mark.mono_rule (the
+        # watermark case), in dark-motif: the token for ghost elements behind
+        # type, or teal at the grid's own 12 per cent. Sits under the grid;
+        # cx/cy are its centre as a fraction of W/H, d its outer diameter in px.
+        # Two presets, both APPROVED by Al 2026-12-09 from the option sheet:
+        #   c3 (DEFAULT): cut by the right edge, teal at 12 per cent
+        #   a1:           deep in the bottom-right corner, dark-motif at 50 per cent
+        "ghost_default": "c3",
+        "ghost": {
+            "c3": {"9x16": {"cx": 1.00, "cy": 0.70, "d": 1100, "colour": "teal", "opacity": 0.12},
+                   "1x1": {"cx": 1.00, "cy": 0.62, "d": 760, "colour": "teal", "opacity": 0.12}},
+            "a1": {"9x16": {"cx": 1.05, "cy": 1.00, "d": 1700, "colour": "dark-motif", "opacity": 0.5},
+                   "1x1": {"cx": 1.06, "cy": 1.06, "d": 1200, "colour": "dark-motif", "opacity": 0.5}},
+        },
+        "grid": {"cell": 80, "alpha": 0.12},
+        "wash": {"cx": 0.30, "cy": 0.32, "r": 1.0},
+        "divider": {"h": 8},
+        # The four locked blocks (section 19.7, v1.9.20 order). Generic copy: the
+        # bookend names no episode, and the show is tech episodes and guest
+        # conversations, so no block may assume either. Cadence ruled by Al
+        # 2026-12-09: new every fortnight, tech and conversations. Voice Codex
+        # check before ship.
+        "blocks": [
+            ["THE BOOK", "Metrics & Mayhem", "Free chapter at masteringobservability.com"],
+            ["FULL EPISODE", "Hear it in full", "On Spotify & Apple"],
+            ["NEXT EPISODE", "New every fortnight", "Tech and conversations"],
+            ["FOLLOW THE SHOW", "Metrics & Mayhem", "Wherever you get your podcasts"],
+        ],
+        "9x16": {
+            "w": 1080, "h": 1920, "x": 96, "max_w": 820,     # right edge clear of TikTok/Reels/Shorts buttons
+            "eyebrow_y": 300, "eyebrow_size": 28, "eyebrow_tracking": 7,
+            "head_top": 412, "head_size": 124, "head_lh": 1.02, "head_lines": [["More signals", "ink"], ["soon.", "mint"]],
+            "divider_gap": 40, "divider_w": 380,
+            "cta_gap": 92, "row_gap": 64, "cols": 1, "col_gap": 0,
+            "label_size": 26, "label_tracking": 6,
+            "line1_size": 50, "line1_gap": 46, "line2_size": 32, "line2_gap": 0,
+            "safe": [220, 1600],   # clear of the top bar and the caption/handle zone
+        },
+        "1x1": {
+            "w": 1080, "h": 1080, "x": 80, "max_w": 920,
+            "eyebrow_y": 92, "eyebrow_size": 26, "eyebrow_tracking": 6,
+            "head_top": 196, "head_size": 92, "head_lh": 1.0, "head_lines": [["More signals ", "ink"], ["soon.", "mint"]],
+            "head_one_line": True,
+            "divider_gap": 34, "divider_w": 360,
+            "cta_gap": 56, "row_gap": 30, "cols": 1, "col_gap": 0,
+            "label_size": 20, "label_tracking": 5,
+            "line1_size": 38, "line1_gap": 34, "line2_size": 25, "line2_gap": 0,
+            "safe": [80, 1000],
         },
     },
 }
@@ -1244,6 +1307,192 @@ def compose_clip_outro(args):
     return im.convert("RGB")
 
 
+def _ghost_ring(img, W, H, g):
+    """Draws the ring mark in dark-motif straight onto the float canvas, before
+    the grid, antialiased by distance so the strokes hold at any scale."""
+    # colour: dark-motif solid (default) or teal at a low alpha, the grid's own
+    # treatment; "opacity" scales either
+    if g.get("colour", "dark-motif") == "teal":
+        motif = np.array(T.rgb(T.mode("dark")["teal"]), dtype=float)
+    else:
+        motif = np.array(T.rgb(T.mode("dark")["dark-motif"]), dtype=float)
+    k = g["d"] / 21.0                       # outer ring r 10.5 in a 24 box
+    cx, cy = W * g["cx"], H * g["cy"]
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    half = 0.5 * k                          # stroke 1 in the 24 box
+    a = np.zeros((H, W))
+    for ring in (10.5, 6.0):
+        a = np.maximum(a, np.clip(half - np.abs(r - ring * k) + 0.5, 0, 1))
+    a = np.maximum(a, np.clip(2.4 * k - r + 0.5, 0, 1)) * g.get("opacity", 1.0)
+    return img * (1 - a[..., None]) + motif * a[..., None]
+
+
+def _mm_family_canvas(W, H, wash, grid, ghost=None):
+    """The Metrics & Mayhem motion-family ground (bumper and outro): flat
+    dark-ground, ONE radial teal wash at structure.wash.dark, and the 80px teal
+    grid at 12 per cent, as MM_Outro_Standard.md's held frame draws them."""
+    ground = np.array(hx("navy_0"), dtype=float)
+    teal = np.array(T.rgb(T.mode("dark")["teal"]), dtype=float)
+    yy, xx = np.mgrid[0:H, 0:W]
+    img = np.zeros((H, W, 3), dtype=float) + ground
+    d = np.sqrt((xx - W * wash["cx"]) ** 2 + (yy - H * wash["cy"]) ** 2)
+    fall = np.clip(1 - d / (max(W, H) * wash["r"]), 0, 1) ** 2 * T.wash("dark")
+    img = img * (1 - fall[..., None]) + teal * fall[..., None]
+    if ghost:
+        img = _ghost_ring(img, W, H, ghost)
+    c, a = grid["cell"], grid["alpha"]
+    for gx in range(c, W, c):
+        img[:, gx, :] = img[:, gx, :] * (1 - a) + teal * a
+    for gy in range(c, H, c):
+        img[gy, :, :] = img[gy, :, :] * (1 - a) + teal * a
+    return Image.fromarray(img.clip(0, 255).astype(np.uint8), "RGB")
+
+
+def _fit(draw, text, role, size, max_w, floor):
+    f = font(role, size)
+    while size > floor and draw.textlength(text, font=f) > max_w:
+        size -= 2
+        f = font(role, size)
+    if draw.textlength(text, font=f) > max_w:
+        sys.exit("FATAL: end bookend: %r does not fit %dpx at the %dpx floor" % (text, max_w, floor))
+    return f
+
+
+def _wrap_px(draw, text, fnt, max_w):
+    out, line = [], ""
+    for w in text.split():
+        t = (line + " " + w).strip()
+        if draw.textlength(t, font=fnt) > max_w and line:
+            out.append(line)
+            line = w
+        else:
+            line = t
+    if line:
+        out.append(line)
+    return out
+
+
+def compose_end_bookend(fmt, blocks=None, ghost=None):
+    """Lays out once to measure, then centres the content block vertically in
+    the format's safe band, so neither format is top-heavy."""
+    c = CONFIG["bookend_end"][fmt]
+    ghost = ghost or CONFIG["bookend_end"]["ghost_default"]
+    _, top, low = _compose_end(fmt, blocks, 0, ghost)
+    lo, hi = c["safe"]
+    shift = int(((lo + hi) - (top + low)) / 2)
+    im, _, _ = _compose_end(fmt, blocks, shift, ghost)
+    return im
+
+
+def _compose_end(fmt, blocks, shift, ghost):
+    """END bookend for shorts (section 19.7, 1.5s post-roll), v1.9.0: 9:16 or
+    1:1, the Metrics & Mayhem family. Left-aligned like every house surface but
+    YouTube channel art. Returns an RGB image."""
+    ec = CONFIG["bookend_end"]
+    c = ec[fmt]
+    W, H, X, MW = c["w"], c["h"], c["x"], c["max_w"]
+    im = _mm_family_canvas(W, H, ec["wash"], ec["grid"], ec["ghost"][ghost][fmt])
+    draw = ImageDraw.Draw(im)
+    c = dict(c, eyebrow_y=c["eyebrow_y"] + shift, head_top=c["head_top"] + shift)
+    # the lockup: ring mark, then the wordmark centred on the mark's visible
+    # glyph box (the draw_lockup_and_badge method, so the two never drift)
+    lk = ec["lockup"]
+    mark = render_logo(lk["mark_px"], on_dark=True)
+    im.paste(mark, (X, c["eyebrow_y"]), mark)
+    wm = CONFIG["lockup"]["wordmark"]
+    wf = font("mono", c["eyebrow_size"])
+    mb = mark.getchannel("A").getbbox() or (0, 0, lk["mark_px"], lk["mark_px"])
+    tb = wf.getbbox(wm)
+    ty = round(c["eyebrow_y"] + (mb[1] + mb[3] - 1) / 2 - (tb[1] + tb[3] - 1) / 2)
+    draw_tracked(draw, (X + lk["mark_px"] + lk["gap"], ty), wm, wf, hx("mint"), c["eyebrow_tracking"])
+    # headline: the locked audio close, "More signals soon." (section 19.5), "soon." in the accent
+    hf = font("title", c["head_size"])
+    if c.get("head_one_line"):
+        full = "".join(t for t, _ in c["head_lines"])
+        hf = _fit(draw, full, "title", c["head_size"], MW, 56)
+        x = X
+        for t, col in c["head_lines"]:
+            draw.text((x, c["head_top"]), t, font=hf, fill=hx(col))
+            x += draw.textlength(t, font=hf)
+        bottom = c["head_top"] + hf.size
+    else:
+        size = min(_fit(draw, t, "title", c["head_size"], MW, 64).size for t, _ in c["head_lines"])
+        hf = font("title", size)
+        y = c["head_top"]
+        for t, col in c["head_lines"]:
+            draw.text((X, y), t, font=hf, fill=hx(col))
+            y += int(size * c["head_lh"])
+        bottom = y - int(size * c["head_lh"]) + size
+    # the signal line, settled into the divider (the outro's end state)
+    dy = bottom + c["divider_gap"]
+    draw.rounded_rectangle([X, dy, X + c["divider_w"], dy + ec["divider"]["h"]],
+                           radius=ec["divider"]["h"] // 2, fill=hx("mint"))
+    # the four CTA blocks
+    blocks = blocks or ec["blocks"]
+    cols = c["cols"]
+    col_w = (MW - c["col_gap"] * (cols - 1)) // cols
+    y0 = dy + ec["divider"]["h"] + c["cta_gap"]
+    # titles keep one size and wrap rather than shrink; rows take the height of
+    # their tallest block, so a wrapped title never collides with the row below
+    f1 = font("title", c["line1_size"])
+    f2 = font("subtitle", c["line2_size"])
+    l1h, l2h = int(c["line1_size"] * 1.12), int(c["line2_size"] * 1.3)
+    laid = []
+    for label, l1, l2 in blocks:
+        t1 = _wrap_px(draw, l1, f1, col_w)
+        t2 = _wrap_px(draw, l2, f2, col_w) if l2 else []
+        h = c["line1_gap"] + len(t1) * l1h + (12 + len(t2) * l2h if t2 else 0)
+        laid.append((label, t1, t2, h))
+    y = y0
+    lowest = y0
+    for r in range(0, len(laid), cols):
+        row = laid[r:r + cols]
+        for k, (label, t1, t2, h) in enumerate(row):
+            cx = X + k * (col_w + c["col_gap"])
+            draw_tracked(draw, (cx, y), label, font("mono", c["label_size"]), hx("mint"), c["label_tracking"])
+            ly = y + c["line1_gap"]
+            for ln in t1:
+                draw.text((cx, ly), ln, font=f1, fill=hx("ink"))
+                ly += l1h
+            ly += 12
+            for ln in t2:
+                draw.text((cx, ly - 6), ln, font=f2, fill=CONFIG_BODY())
+                ly += l2h
+        rh = max(b[3] for b in laid)   # one pitch for every row: an even rhythm even when a block has no detail line
+        lowest = y + max(b[3] for b in row)
+        y += rh + c["row_gap"]
+    if shift and (lowest > c["safe"][1] or c["eyebrow_y"] < c["safe"][0]):
+        sys.exit("FATAL: end bookend %s runs outside the safe band %s" % (fmt, c["safe"]))
+    return im, c["eyebrow_y"], int(lowest)
+
+
+def CONFIG_BODY():
+    """on-dark-body for CTA detail lines: grey (on-dark-soft) is too dim at phone size."""
+    return T.rgb(T.mode("dark")["on-dark-body"])
+
+
+def end_bookend_qa(sq, vt, out_path):
+    """The two end bookends at preview width and at feed-scroll size."""
+    pad, lab = 16, 26
+    fnt = font("mono", 14)
+    a, b = sq.resize((360, 360), Image.LANCZOS), vt.resize((360, 640), Image.LANCZOS)
+    sa, sb = sq.resize((120, 120), Image.LANCZOS), vt.resize((120, 213), Image.LANCZOS)
+    W = pad * 5 + 360 * 2 + 120 * 2
+    H = lab + 640 + pad * 2
+    sheet = Image.new("RGB", (W, H), hx("navy_0"))
+    d = ImageDraw.Draw(sheet)
+    x = pad
+    for img, small, name in ((b, sb, "END 9:16"), (a, sa, "END 1:1")):
+        d.text((x, pad // 2), name, font=fnt, fill=hx("mint"))
+        sheet.paste(img, (x, lab))
+        x += img.size[0] + pad
+        sheet.paste(small, (x, lab))
+        x += small.size[0] + pad
+    sheet.save(out_path, "PNG")
+    return out_path
+
+
 def bookend_qa_sheet(intro, outro, out_path):
     """Side-by-side intro and outro at preview width plus a feed-scroll size,
     the section 19.7 eyeball gate for the vertical pair."""
@@ -1561,6 +1810,11 @@ def main():
                     help="episode slug for bookend filenames (default: derived from --outdir)")
     ap.add_argument("--bookends-only", action="store_true",
                     help="emit only the vertical bookends (skip yt/og/art); use to re-render bookends for already-published episodes without touching their thumbnails")
+    ap.add_argument("--end-bookends", dest="end_bookends", action="store_true",
+                    help="v1.9.0: emit only the generic END bookends for shorts, 9:16 and 1:1, "
+                         "in the Metrics & Mayhem family (bookend_end_9x16.png, bookend_end_1x1.png, qa)")
+    ap.add_argument("--ghost", choices=sorted(CONFIG["bookend_end"]["ghost"]), default=None,
+                    help="end bookends: the background ring-mark preset (default c3; a1 is the quiet corner)")
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--badge", default="SIGNAL DROP")
     ap.add_argument("--badge-style", choices=["filled", "outlined"], default=None,
@@ -1625,6 +1879,24 @@ def main():
         print("  two-up: %s (%.0fKB)" % (card_path, s / 1024))
         print("  qa:     %s" % qa_path)
         print("  Eyeball the QA sheet (codex 19.6), then re-run with --ship."
+              if not args.ship else "  SHIPPED to %s; eyeball before upload." % args.outdir)
+        return
+
+    if getattr(args, "end_bookends", False):
+        os.makedirs(args.outdir, exist_ok=True)
+        dest = args.outdir if args.ship else os.path.join(args.outdir, "_staging")
+        os.makedirs(dest, exist_ok=True)
+        g = args.ghost or CONFIG["bookend_end"]["ghost_default"]
+        vt, sq = compose_end_bookend("9x16", ghost=g), compose_end_bookend("1x1", ghost=g)
+        pv, ps = os.path.join(dest, "bookend_end_9x16.png"), os.path.join(dest, "bookend_end_1x1.png")
+        qa = os.path.join(dest, "bookend_end_qa.png")
+        s1, s2 = save_png(vt, pv), save_png(sq, ps)
+        end_bookend_qa(sq, vt, qa)
+        print("thumbnail_builder v%s (config %s)" % (BUILDER_VERSION, config_hash()))
+        print("  end 9:16: %s (%.0fKB)" % (pv, s1 / 1024))
+        print("  end 1:1:  %s (%.0fKB)" % (ps, s2 / 1024))
+        print("  qa:       %s" % qa)
+        print("  Eyeball the QA sheet (codex 19.7), then re-run with --ship."
               if not args.ship else "  SHIPPED to %s; eyeball before upload." % args.outdir)
         return
 
@@ -1831,3 +2103,12 @@ if __name__ == "__main__":
 #   block does shift config_hash, a provenance value in PNG metadata, not the image).
 #   --subtitle relaxed to optional but still guarded as required for every non-signal
 #   surface. Companion to Design_Standards/The_Signal_Card_Standard.md.
+# v1.9.0 (2026-12-09, Design): --end-bookends, the generic END bookend for shorts
+#   in 9:16 and 1:1, redrawn in the Metrics & Mayhem family (MM_Outro_Standard.md):
+#   flat ground, one wash, 12 per cent grid, left-aligned, "More signals soon.",
+#   the signal-line divider and the four locked section 19.7 CTA blocks.
+#   Opens on the podcast-lane lockup (ring mark + METRICS & MAYHEM), per
+#   design-tokens lockup.podcast_lane, not a bare text eyebrow. Background
+#   ring mark in two Al-approved presets (--ghost c3 default, a1). Copy ruled
+#   by Al: "New every fortnight / Tech and conversations". The old
+#   centred navy-gradient outro (compose_clip_outro) is untouched until Al rules.

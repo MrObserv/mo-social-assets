@@ -88,7 +88,7 @@ C:\MO\
   Control\      Greg's folder, a git repo: state, log, inbox, agents
   Content\      mo-social-assets repo, moved out of OneDrive
   Work\         active projects, one folder per project, video and audio
-  Client\       client and other client material: never in cloud drives or Notion
+  Client\       Client material: never in cloud drives or Notion
   Scratch\      temporary files, cleared by the Janitor
 ```
 
@@ -117,7 +117,7 @@ For the first few weeks Al approves each deletion batch. After that it runs on i
 | Delete files | Janitor batches, approved by Al until trusted |
 | Spend credits (vidIQ, generation tools) | Agent quotes first, Al approves |
 | Payments, accounts, passwords | Al only, never an agent |
-| Client figures (client) | Database-read or Al-confirmed only, sources labelled |
+| Client figures | Database-read or Al-confirmed only, sources labelled |
 
 ## 10. Token budget
 
@@ -149,4 +149,4 @@ For the first few weeks Al approves each deletion batch. After that it runs on i
 | 9 Dec 2026 | Greg lives in a new repo at `C:\MO\Control`, outside OneDrive |
 | 9 Dec 2026 | All four platforms are active: LinkedIn, YouTube, X, IG / TikTok / Shorts. All four get agents. |
 | 9 Dec 2026 | Offsite store: Synology C2 |
-| 9 Dec 2026 | Client material (client) stays on PC and NAS only, never offsite |
+| 9 Dec 2026 | Client material stays on PC and NAS only, never offsite |
