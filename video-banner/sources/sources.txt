@@ -1,0 +1,21 @@
+Banner source clips, cut 20 Dec 2026
+All clips: 3.0 s (90 frames), 1920x1080, 30 fps, H.264 CRF 20, yuv420p, no audio.
+Folder abbreviations:
+  EMMA = G:\My Drive\Metrics And Mayhem\03_Podcast\Episodes\Emma_Lewis_In_The_Room
+  MASTER = EMMA\riverside_master_edit no intro - outro in_metrics_& mayhem -  (1).mp4  (1920x1080, 24 fps)
+  ALEDIT = EMMA\riverside_edit_- allan_metrics_& mayhem - .mp4  (3840x2160, 24 fps, scaled down)
+
+clip         source   in (s)    in (h:mm:ss.s)  notes
+al_1.mp4     MASTER   2670.0    0:44:30.0       Al solo, grey hoodie, smiling then hand gestures
+al_2.mp4     MASTER   2165.0    0:36:05.0       Al solo, grey hoodie, big two-hand gestures, talking
+al_3.mp4     MASTER   1243.4    0:20:43.4       Al solo, grey hoodie, open-hand gesture (starts just after a cut from split screen)
+al_4.mp4     ALEDIT   12.0      0:00:12.0       Al to camera, black hoodie, tighter and centred, talking (different look from the others)
+guest_1.mp4  MASTER   2210.6    0:36:50.6       Emma solo, big laugh, head tilt (starts just after a cut)
+guest_2.mp4  MASTER   2226.0    0:37:06.0       Emma solo, smiling, hands gesturing at chest
+guest_3.mp4  MASTER   2460.0    0:41:00.0       Emma solo, warm smile to camera, fairly still
+
+Notes:
+- No captions or lower thirds in any clip. The master edit has a small green ring mark in the top-left corner on every frame; crop or cover it when framing.
+- No scene cuts inside any clip (checked with ffmpeg scene detection).
+- The Emma square shorts (prioritize actionable alerts / stop the bullshit) were not used: captions are burned in across the middle of the frame.
+- Most Al moments are mid-sentence, so the mouth moves; al_1 and al_3 are the calmest.
